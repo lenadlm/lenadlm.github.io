@@ -81,6 +81,20 @@
     var rulesUsed = Object.keys(used).map(function (k) { return used[k]; });
     rulesUsed.sort(function (a, b) { return a.rule.srcLine - b.rule.srcLine; });
 
+    // A value can sit ABOVE its own <td_bill_code> (e.g. <td_prefix> on the line
+    // before the code), so carrying only the last seen code leaves that row with
+    // no TD. Backfill those changes from the first bill code inside the same <td>.
+    for (var c2 = 0; c2 < changes.length; c2++) {
+      if (changes[c2].td) continue;
+      for (var j = changes[c2].line; j < lines.length; j++) {
+        var fwd = lines[j].replace(/(\r\n|\n|\r)$/, '');
+        if (/<\/td\b/i.test(fwd)) break;        // record ended without a code
+        var fm = TD_RE.exec(fwd);
+        if (fm) { changes[c2].td = fm[1]; break; }
+        if (/<td[\s>]/i.test(fwd)) break;       // next record started: no code here
+      }
+    }
+
     return {
       text: lines.join(''),
       changes: changes,

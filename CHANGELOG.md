@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30
+
+### Fixed
+- Replacements: a value that sits **above** its own `<td_bill_code>` rendered with no TD bill code (`–`). `applyReplacements` only carried the last *seen* code down the file, so `<td_prefix>CNNJI</td_prefix>` on line 43 — one line before `HLCUCA4261028077` — was attributed to no TD. Changes with no code now backfill from the first `<td_bill_code>` inside the same `<td>`, stopping at `</td>` or the next `<td>` so a value outside any TD (header, remarks) correctly stays blank. On the supplied 137-TD manifest all 48 replacement rows now carry a code; 48 changed lines, no other line touched.
+
 ## 2026-11-14
 
 ### Fixed
